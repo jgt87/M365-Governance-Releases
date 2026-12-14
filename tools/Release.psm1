@@ -114,11 +114,11 @@ function Save-Release([object]$Release, [string]$Dir) {
 }
 
 function Copy-AppFolder([string]$From, [string]$To) {
-    <# Mirrors $From into $To. A data folder or .env left in the app folder is never removed.
+    <# Mirrors $From into $To. Preserve data, logs and .env across updates and rollbacks.
        /IS /IT: copy every file, even one robocopy calls "same" (same size and time): a changed
        file can keep both, and a skipped file would leave old code beside the new version. #>
     $null = New-Item -ItemType Directory -Force -Path $To
-    $null = & robocopy.exe $From $To /MIR /IS /IT /R:3 /W:2 /NFL /NDL /NJH /NJS /NP /XF '.env' /XD 'data'
+    $null = & robocopy.exe $From $To /MIR /IS /IT /R:3 /W:2 /NFL /NDL /NJH /NJS /NP /XF '.env' /XD 'data' 'logs'
     $LASTEXITCODE
 }
 
